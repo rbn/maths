@@ -1,10 +1,10 @@
 #include <raylib.h>
-#include <stdio.h>
+#include <stddef.h>
 
-#define COLWIDTH 50
-#define ROWHEIGHT 50
-#define GRIDHEIGHT 1000
-#define GRIDWIDTH 1000
+#define COLWIDTH 50.0
+#define ROWHEIGHT 50.0
+#define GRIDHEIGHT 1000.0
+#define GRIDWIDTH 1000.0
 #define originX GRIDWIDTH / 2
 #define originY GRIDHEIGHT / 2
 
@@ -18,6 +18,8 @@ typedef struct {
   double c, d;
 } Mat2;
 
+static Vec2 origin = {0, 0};
+
 Vec2 transform(Mat2 m, Vec2 v) {
   //  [ a  b ] [ x ]
   //  [ c  d ] [ y ]
@@ -27,19 +29,79 @@ Vec2 transform(Mat2 m, Vec2 v) {
   return transformed;
 }
 
-int x_to_screen(int x) { return x * COLWIDTH; }
-int y_to_screen(int y) { return y * -1 * ROWHEIGHT; }
+double x_to_screen(double x) { return x * COLWIDTH; }
+double y_to_screen(double y) { return -y * ROWHEIGHT; }
 
 void draw_origin() { DrawCircle(originX, originY, 4, RED); }
 
-void draw_vector(int startPosX, int startPosY, Vec2 v, Color c) {
-  int _startPosX, _startPosY, _endPosX, _endPosY;
-  _startPosX = originX + x_to_screen(startPosX);
-  _startPosY = originY + y_to_screen(startPosY);
-  _endPosX = _startPosX + x_to_screen(v.x);
-  _endPosY = _startPosY + y_to_screen(v.y);
-  DrawLine(originX, originY, _endPosX, _endPosY, c);
+void draw_vector(Vec2 start, Vec2 end, Color c) {
+  double startPosX, startPosY, endPosX, endPosY;
+  startPosX = originX + x_to_screen(start.x);
+  startPosY = originY + y_to_screen(start.y);
+  endPosX = startPosX + x_to_screen(end.x);
+  endPosY = startPosY + y_to_screen(end.y);
+  DrawLine(startPosX, startPosY, endPosX, endPosY, c);
+  DrawCircle(endPosX, endPosY, 4, c);
 }
+
+void draw_line(Vec2 start, Vec2 end, Color c) {
+  double startPosX, startPosY, endPosX, endPosY;
+  startPosX = originX + x_to_screen(start.x);
+  startPosY = originY + y_to_screen(start.y);
+  endPosX = originX + x_to_screen(end.x);
+  endPosY = originY + y_to_screen(end.y);
+  DrawLine(startPosX, startPosY, endPosX, endPosY, c);
+  DrawCircle(endPosX, endPosY, 4, c);
+}
+
+void task1() {
+  Vec2 i = {1, 2};
+  Vec2 j = {3, 0};
+  draw_vector(origin, i, RED);
+  draw_vector(origin, j, RED);
+  Mat2 m = {i.x, j.x, i.y, j.y};
+  Vec2 v_orig = {2, 2};
+  Vec2 v_trans = transform(m, v_orig);
+  draw_vector(origin, v_orig, GREEN);
+  draw_vector(origin, v_trans, YELLOW);
+}
+
+void task2() {
+  Vec2 square[] = {{-1, -1}, {-1, 1}, {1, 1}, {1, -1}};
+  for (size_t i = 0; i < 4 && i < sizeof(square) / sizeof(square[0]); i++) {
+    draw_line(square[i], square[(i + 1) % 4], GREEN);
+  }
+}
+
+void task3() {
+  Vec2 square[] = {{-1, -1}, {-1, 1}, {1, 1}, {1, -1}};
+  Mat2 m = {1.0, 2.0, 3.0, 1.5};
+  Vec2 start, end;
+  for (size_t i = 0; i < 4 && i < sizeof(square) / sizeof(square[0]); i++) {
+    start = transform(m, square[i]);
+    end = transform(m, square[(i + 1) % 4]);
+    draw_line(start, end, GREEN);
+  }
+}
+/*
+    _____________
+
+    |  |  |  |  |
+    _____________
+
+    |  |  |  |  |
+    _____________
+
+    |  |  |  |  |
+    _____________
+
+
+  cols = 4
+  vert lines = 5
+  rows = 3
+  horiz rows = 4
+
+   */
 
 int main(void) {
   InitWindow(GRIDWIDTH, GRIDHEIGHT, "Linear Transformations");
@@ -53,25 +115,20 @@ int main(void) {
 
     int numcols = GRIDWIDTH / COLWIDTH;
     for (int i = 0; i <= numcols; i++) {
-      int x = i * COLWIDTH;
-      int y = i * ROWHEIGHT;
-      DrawLine(x, 0, x, GRIDHEIGHT, GRAY); // cols
-      DrawLine(0, y, GRIDWIDTH, y, GRAY);  // rows
+      int x = i * COLWIDTH;  // 0, 50, 100, 150
+      int y = i * ROWHEIGHT; // 0, 50, 100, 150
+      Color col_color = x == originX ? WHITE : BLUE;
+      Color row_color = y == originY ? WHITE : BLUE;
+      DrawLine(x, 0, x, GRIDHEIGHT, col_color); // cols
+      DrawLine(0, y, GRIDWIDTH, y, row_color);  // rows
     }
 
-    // core routine
     draw_origin();
-    Vec2 i = {1, 2};
-    Vec2 j = {3, 0};
-    draw_vector(0, 0, i, RED);
-    draw_vector(0, 0, j, RED);
-    draw_vector(i.x, i.y, j, YELLOW);
-    // Mat2 m = {i.x, j.x, i.y, j.y};
-    // Vec2 v = {2, 2};
-    // Vec2 t = transform(m, v);
-    // draw_vector_from_origin(i);
-    // draw_vector_from_origin(j);
-    // draw_vector_from_origin(t);
+
+    // core routine
+    // task1();
+    task2();
+    task3();
 
     EndDrawing();
   }
