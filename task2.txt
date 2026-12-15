@@ -1,0 +1,4 @@
+- [x] Exercise 1 — Vector addition: Draw transformed basis vectors and their resultant.
+- [x] Exercise 2 — Transform a shape: Draw a square, transform each vertex, and display the resulting shape.
+- [ ] Exercise 3 — Matrix multiplication: Implement a function that multiplies two Mat2 matrices. Verify that applying two transformations separately produces the same result as applying their combined matrix. Reverse their order and observe the difference.
+- [ ] Exercise 4 — Continuous rotation: Construct a rotation matrix using sine and cosine, and animate the square rotating around the origin.
