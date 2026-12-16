@@ -1,0 +1,39 @@
+our objectives
+1. Include math.h and construct a rotation matrix using sin() and cos().
+2. Verify a static rotation of 90 degrees.
+3. Use raylib's GetFrameTime() to increment your angle over time.
+4. Animate the square rotating continuously around the origin.
+5. Calculate the determinant during rotation. What do you expect it to be, and why?
+
+A few hints:
+- C's trigonometric functions accept radians.
+- GetFrameTime() returns the elapsed time in seconds for the last frame.
+- Transform the original vertices every frame, rather than repeatedly transforming the previously transformed vertices.
+
+I'd like you to introduce time as a variable in your transformation.
+
+The rotation matrix in two dimensions is:
+\[
+R(\theta)=
+\begin{bmatrix}
+\cos\theta & -\sin\theta\\
+\sin\theta & \cos\theta
+\end{bmatrix}
+\]
+
+This is a good opportunity to use a static local variable. Recall that a static local variable retains its value between function calls.
+
+3. Separate angular velocity from elapsed time.
+
+You have three distinct concepts:
+- dt — elapsed time since the previous frame, in seconds.
+- Angular velocity — how many radians you want to rotate per second.
+- theta — your accumulated rotation angle.
+The relationship is:
+\[
+\Delta\theta=\text{angular velocity}\times dt
+\]
+
+For example, an angular velocity of \(\pi\) radians per second would produce one complete revolution every two seconds.
+
+I'll leave the implementation to you, but you should only need to change the beginning of your function and remove the inner loop. Everything from the construction of your rotation matrix onward can remain as it is.
